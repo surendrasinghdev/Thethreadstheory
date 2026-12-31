@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { categories, inCategory, products } from "@/lib/products";
+import { Select } from "./select";
 import { ProductCard } from "./product-card";
 
 const sorts = { featured: "Featured", low: "Price, low to high", high: "Price, high to low" };
@@ -25,9 +26,9 @@ export function Shop() {
         </nav>
         <div className="flex items-center justify-between gap-5">
           <p className="text-smoke" aria-live="polite">{shown.length} {shown.length === 1 ? "piece" : "pieces"}</p>
-          <select aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value as keyof typeof sorts)} className="min-h-11 border-b border-ink bg-transparent pr-2">
+          <Select inset="right-1" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value as keyof typeof sorts)} className="min-h-11 border-b border-ink bg-transparent pr-8">
             {Object.entries(sorts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
+          </Select>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6 lg:gap-y-14">
