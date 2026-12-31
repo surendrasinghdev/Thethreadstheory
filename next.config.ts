@@ -6,6 +6,7 @@ const pages = process.env.GITHUB_PAGES === "true";
 const basePath = pages ? "/Thethreadstheory" : "";
 
 const nextConfig: NextConfig = {
+  images: { qualities: [75, 90] },
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
   ...(pages && {
     output: "export" as const,

@@ -10,6 +10,7 @@ import { actions, MONOGRAM_PRICE, type Fit } from "@/lib/store";
 import { asset, brand, inr, wa } from "@/lib/brand";
 import { MeasureSheet } from "./measure-sheet";
 import { Sheet } from "./sheet";
+import { ZoomImage } from "./zoom-image";
 import { WishButton } from "./product-card";
 
 const chart = [["S", 38, 34, 17.5], ["M", 40, 36, 18], ["L", 42, 38, 18.5], ["XL", 44, 40, 19], ["2XL", 46, 42, 19.5], ["3XL", 48, 44, 20]];
@@ -17,34 +18,32 @@ const chart = [["S", 38, 34, 17.5], ["M", 40, 36, 18], ["L", 42, 38, 18.5], ["XL
 export function ProductView({ product: p }: { product: Product }) {
   const router = useRouter();
   const [shot, setShot] = useState(0);
-  const [mode, setMode] = useState<Fit["mode"]>(p.commission ? "measure" : "size");
-  const [size, setSize] = useState("");
+  const [mode, setMode] = useState<Fit["mode"]>(p.commission ? "studio" : "size");
+  const [size, setSize] = useState("M");
   const [values, setValues] = useState<Record<string, number> | null>(null);
   const [mono, setMono] = useState("");
-  const [needSize, setNeedSize] = useState(false);
+  // which button sent the shopper to the tape, so we can finish that action afterwards
+  const [pending, setPending] = useState<"add" | "buy" | null>(null);
   const [measuring, setMeasuring] = useState(false);
   const [guide, setGuide] = useState(false);
   const family = p.group ? products.filter((x) => x.group === p.group) : [];
   const total = p.price + (mono ? MONOGRAM_PRICE : 0);
 
-  const fit = (): Fit | null => {
-    if (mode === "studio") return { mode };
-    if (mode === "measure") { if (values) return { mode, values }; setMeasuring(true); return null; }
-    if (size) return { mode: "size", size };
-    setNeedSize(true); return null;
+  const send = (fit: Fit, buy: boolean) => {
+    actions.add(p.slug, fit, mono, !buy);
+    if (buy) router.push("/checkout");
   };
   const add = (buy: boolean) => {
-    const f = fit();
-    if (!f) return;
-    actions.add(p.slug, f, mono, !buy);
-    if (buy) router.push("/checkout");
+    if (mode === "studio") send({ mode }, buy);
+    else if (mode === "size") send({ mode, size }, buy);
+    else if (values) send({ mode, values }, buy);
+    else { setPending(buy ? "buy" : "add"); setMeasuring(true); }
   };
   const modes = [
     { id: "size" as const, name: "Ready size", note: "S to 3XL", Icon: Shirt },
     { id: "measure" as const, name: "I'll measure", note: "Cut for you", Icon: Ruler },
     { id: "studio" as const, name: "Measure me", note: "At our studio", Icon: MapPin },
   ].filter((m) => !(p.commission && m.id === "size"));
-  const needs = mode === "measure" && !values;
 
   return (
     <div className="wrap pt-5 pb-20 md:pt-8">
@@ -55,7 +54,7 @@ export function ProductView({ product: p }: { product: Product }) {
             <div className="relative aspect-4/5 overflow-hidden bg-line sm:order-2 lg:max-h-[82dvh] lg:w-full">
               <AnimatePresence initial={false}>
                 <motion.div key={shot} className="absolute inset-0" initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
-                  <Image src={p.shots[shot].src} alt={`${p.name}, view ${shot + 1}`} fill preload={shot === 0} sizes="(min-width:1024px) 50vw, 95vw" className="object-cover" style={{ objectPosition: p.shots[shot].pos }} />
+                  <ZoomImage src={p.shots[shot].src} pos={p.shots[shot].pos} alt={`${p.name}, view ${shot + 1}`} preload={shot === 0} />
                 </motion.div>
               </AnimatePresence>
               <WishButton product={p} className="absolute right-4 top-4" />
@@ -73,19 +72,19 @@ export function ProductView({ product: p }: { product: Product }) {
         <div>
           <h1 className="text-[clamp(2.4rem,4.4vw,3.8rem)] leading-none">{p.name}</h1>
           <p className="mt-3 text-lg text-smoke">{p.line}</p>
-          <p className="mt-5 text-2xl tabular-nums">{inr(p.price)}</p>
+          <p className="mt-5 text-2xl tabular-nums">{inr(total)}</p>
 
           {family.length > 1 && (
             <div className="mt-7">
               <p className="mb-3">Colour: <span className="font-medium">{p.colour.name}</span></p>
               <div className="flex gap-3">{family.map((x) => (
-                <Link key={x.slug} href={`/product/${x.slug}`} aria-label={x.colour.name} aria-current={x.slug === p.slug ? "page" : undefined} className={`relative size-12 overflow-hidden rounded-full ${x.slug === p.slug ? "outline-2 outline-offset-3 outline-ink" : ""}`}
+                <Link key={x.slug} href={`/product/${x.slug}`} scroll={false} aria-label={x.colour.name} aria-current={x.slug === p.slug ? "page" : undefined} className={`relative size-12 overflow-hidden rounded-full ${x.slug === p.slug ? "outline-2 outline-offset-3 outline-ink" : ""}`}
                   style={{ backgroundColor: x.colour.hex, backgroundImage: `url(${asset(x.shots[0].src)})`, backgroundSize: "520%", backgroundPosition: "52% 55%" }} />
               ))}</div>
             </div>
           )}
 
-          <div className="stitch my-8 text-rose" />
+          <div className="stitch my-6 text-rose" />
 
           <fieldset>
             <legend className="mb-3 font-display text-2xl">How should we fit it?</legend>
@@ -101,13 +100,13 @@ export function ProductView({ product: p }: { product: Product }) {
             </div>
           </fieldset>
 
-          <div className="mt-5 min-h-24">
+          <div className="mt-4 min-h-24">
             {mode === "size" && (
               <>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Size">
-                  {sizes.map((s) => <button key={s} aria-pressed={size === s} onClick={() => { setSize(s); setNeedSize(false); }} className={`h-12 min-w-14 border px-3 transition-colors ${size === s ? "border-plum bg-petal" : "border-line bg-white hover:border-ink"}`}>{s}</button>)}
+                  {sizes.map((s) => <button key={s} aria-pressed={size === s} onClick={() => setSize(s)} className={`h-12 min-w-14 border px-3 transition-colors ${size === s ? "border-plum bg-petal" : "border-line bg-white hover:border-ink"}`}>{s}</button>)}
                 </div>
-                <div className="mt-3 flex justify-between gap-4 text-[0.95rem]"><p role="alert" className="text-plum">{needSize && "Choose a size first."}</p><button className="link" onClick={() => setGuide(true)}>Size guide</button></div>
+                <div className="mt-3 flex justify-between gap-4 text-[0.95rem]"><p className="text-smoke">Selected size: {size}</p><button className="link" onClick={() => setGuide(true)}>Size guide</button></div>
               </>
             )}
             {mode === "measure" && (values ? (
@@ -121,16 +120,17 @@ export function ProductView({ product: p }: { product: Product }) {
             {mode === "studio" && <p className="bg-white p-4">Order now and visit us to be measured before we cut. {brand.address.join(", ")}. We&apos;ll message you to fix a time.</p>}
           </div>
 
-          <label className="mt-6 block">Add a monogram on the cuff or lining, {inr(MONOGRAM_PRICE)}
-            <span className="mt-2 flex items-center gap-4">
-              <input className="field max-w-28 text-center uppercase" maxLength={3} value={mono} placeholder="None" onChange={(e) => setMono(e.target.value.replace(/[^a-z]/gi, "").toUpperCase())} />
+          <details className="mt-3">
+            <summary className="inline-flex min-h-11 list-none items-center gap-2 [&::-webkit-details-marker]:hidden"><Plus size={17} strokeWidth={1.5} /><span className="link">Add a monogram, {inr(MONOGRAM_PRICE)}</span></summary>
+            <div className="flex items-center gap-4 pb-2">
+              <input aria-label="Monogram, up to 3 letters" className="field max-w-36 text-center uppercase" maxLength={3} value={mono} placeholder="3 letters" onChange={(e) => setMono(e.target.value.replace(/[^a-z]/gi, "").toUpperCase())} />
               {mono && <motion.span key={mono} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="font-display text-4xl text-plum italic">{mono}</motion.span>}
-            </span>
-          </label>
+            </div>
+          </details>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <button className="btn btn-ink" onClick={() => add(false)}>{needs ? "Take measurements" : "Add to bag"}</button>
-            <button className="btn btn-rose" onClick={() => add(true)}>Buy now, {inr(total)}</button>
+          <div className="sticky bottom-0 z-10 -mx-[clamp(1.1rem,4vw,3.5rem)] mt-6 grid grid-cols-2 gap-3 border-t border-line bg-paper px-[clamp(1.1rem,4vw,3.5rem)] py-3 lg:static lg:mx-0 lg:mt-4 lg:border-0 lg:p-0 [&>.btn]:px-3">
+            <button className="btn btn-ink" onClick={() => add(false)}>Add to cart</button>
+            <button className="btn btn-rose" onClick={() => add(true)}>Buy now</button>
           </div>
           <a className="mt-4 inline-block py-2" href={wa(`Hello, I have a question about the ${p.name}.`)} target="_blank" rel="noreferrer"><span className="link">Ask the tailor about this piece</span></a>
 
@@ -145,7 +145,7 @@ export function ProductView({ product: p }: { product: Product }) {
         </div>
       </div>
 
-      <MeasureSheet open={measuring} onClose={() => setMeasuring(false)} cut={p.cut} onSave={(v) => { setValues(v); setMeasuring(false); }} />
+      <MeasureSheet open={measuring} onClose={() => { setMeasuring(false); setPending(null); }} cut={p.cut} onSave={(v) => { setValues(v); setMeasuring(false); if (pending) send({ mode: "measure", values: v }, pending === "buy"); setPending(null); }} />
       <Sheet open={guide} onClose={() => setGuide(false)} title="Size guide">
         <div className="overflow-y-auto p-5 sm:p-7">
           <p className="mb-5 text-smoke">Body measurements in inches. Between two sizes? Send your own measurements and we&apos;ll cut in between.</p>

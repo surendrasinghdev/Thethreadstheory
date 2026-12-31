@@ -51,7 +51,7 @@ export function Header() {
             <Link href="/wishlist" aria-label={`Wishlist, ${wish.length} saved`} className={`${icon} hidden sm:grid`}>
               <Heart size={20} strokeWidth={1.5} fill={wish.length ? "var(--color-rose)" : "none"} />
             </Link>
-            <button onClick={() => actions.bag(true)} aria-label={`Bag, ${n} items`} className={`${icon} -mr-2.5`}>
+            <button onClick={() => actions.bag(true)} aria-label={`Cart, ${n} items`} className={`${icon} -mr-2.5`}>
               <ShoppingBag size={20} strokeWidth={1.5} />
               {n > 0 && <motion.span key={n} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 18 }}
                 className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-rose px-1 text-xs font-semibold text-ink">{n}</motion.span>}

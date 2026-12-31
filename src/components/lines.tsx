@@ -6,14 +6,14 @@ import { actions, fitLabel, linePrice, type Line } from "@/lib/store";
 import { bySlug } from "@/lib/products";
 import { inr } from "@/lib/brand";
 
-export function CartLine({ line, onNavigate, readOnly }: { line: Line; onNavigate?: () => void; readOnly?: boolean }) {
+export function CartLine({ line, onNavigate, readOnly, card }: { line: Line; onNavigate?: () => void; readOnly?: boolean; card?: boolean }) {
   const p = bySlug(line.slug);
   if (!p) return null;
   const btn = "grid size-10 place-items-center hover:bg-line";
   return (
-    <li className="flex gap-4 py-5">
-      <Link href={`/product/${p.slug}`} onClick={onNavigate} className="relative h-31 w-25 shrink-0 overflow-hidden bg-line">
-        <Image src={p.shots[0].src} alt={p.name} fill sizes="100px" className="object-cover" style={{ objectPosition: p.shots[0].pos }} />
+    <li className={`flex gap-4 ${card ? "bg-white p-3 sm:gap-6 sm:p-4" : "py-5"}`}>
+      <Link href={`/product/${p.slug}`} onClick={onNavigate} className={`relative shrink-0 ${card ? "h-35 w-28 sm:h-45 sm:w-36" : "h-31 w-25"} overflow-hidden bg-line`}>
+        <Image src={p.shots[0].src} alt={p.name} fill sizes="150px" className="object-cover" style={{ objectPosition: p.shots[0].pos }} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex justify-between gap-3">

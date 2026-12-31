@@ -42,7 +42,7 @@ export const products: Product[] = [
   { slug: "lagoon-waistcoat", name: "Lagoon waistcoat", price: 6490, category: "suits", cut: "waistcoat", colour: { name: "Lagoon", hex: "#2f97a6" },
     line: "The suit's best part, on its own.", story: "Five buttons and a clean V, cut close at the waist. Made from the same cloth as the Lagoon suit so the two can be worn together.",
     cloth: "Stretch suiting", details: ["Five-button front", "Adjustable back strap", "Two welt pockets"], care: "Dry clean only.",
-    shots: [i("waistcoat", "50% 30%"), i("teal", "50% 25%")] },
+    shots: [i("waistcoat", "50% 12%"), i("teal", "50% 25%")] },
   { ...linen, slug: "chambray-linen-shirt", name: "Chambray linen shirt", price: 3490, colour: { name: "Chambray", hex: "#7f9cc9" },
     line: "Band collar, full sleeve, soft from day one.", story: "The shirt the linen edit was built around. A neat band collar means it never needs a tie and never looks like it forgot one.",
     details: ["Band collar", "Full button placket", "Single-button cuffs", "Curved hem, wears in or out"], shots: [i("chambray-d"), i("chambray"), i("rack")] },
@@ -69,7 +69,7 @@ export const products: Product[] = [
     details: ["Classic collar", "Single-button cuffs", "Curved hem", "Ivory buttons"], shots: [i("palmflat"), i("palmworn", "50% 25%"), i("palmcafe")] },
   { slug: "ecru-linen-trousers", name: "Ecru linen trousers", price: 3990, category: "trousers", cut: "bottom", colour: { name: "Ecru", hex: "#d8c7a4" },
     line: "Straight leg, soft drape, no fuss.", story: "Full enough to move in, narrow enough to look tailored. Made to pair with every shirt in the linen edit.",
-    cloth: "Washed linen", details: ["Flat front", "Side pockets", "Straight leg", "Hem finished to your length"], care: "Machine wash cold on gentle, iron while slightly damp.", shots: [i("trouser"), i("cocoa"), i("chambray")] },
+    cloth: "Washed linen", details: ["Flat front", "Side pockets", "Straight leg", "Hem finished to your length"], care: "Machine wash cold on gentle, iron while slightly damp.", shots: [i("trouser"), i("trouser-d"), i("chambray")] },
 ];
 
 export const bySlug = (s: string) => products.find((p) => p.slug === s);
