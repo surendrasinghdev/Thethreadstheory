@@ -28,7 +28,10 @@ export function Footer() {
         </address>
       </div>
       <div className="wrap pb-8"><div className="stitch mb-6 text-rose/60" />
-        <p className="text-sm text-white/60">© 2026 The Thread&apos;s Theory. Design preview: prices, sizes and product details are samples, and no order is really placed.</p>
+        <div className="flex flex-col gap-3 text-sm text-white/60 md:flex-row md:justify-between md:gap-10">
+          <p>© 2026 The Thread&apos;s Theory. Design preview: prices, sizes and product details are samples, and no order is really placed.</p>
+          <p className="shrink-0">Developed by <span className="text-white">Ktiatechnologies</span></p>
+        </div>
       </div>
     </footer>
   );
