@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* Brand colours. Change them here and the whole site follows. */
+@theme {
+  --color-ink: #121011;
+  --color-coal: #1e1a1b;
+  --color-smoke: #6d6365;
+  --color-paper: #f6f3f3;
+  --color-line: #ddd4d5;
+  --color-rose: #d59aa2;
+  --color-petal: #e6a6b2;
+  --color-plum: #8a4251;
+  --color-zari: #d3a24a;
+  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --ease-cloth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { scroll-padding-top: 6rem; }
+  body { @apply bg-paper text-ink font-sans antialiased; overflow-x: clip; }
+  h1, h2, h3 { @apply font-display; text-wrap: balance; font-weight: 400; letter-spacing: -0.015em; }
+  p { text-wrap: pretty; }
+  button, summary, label, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-plum); outline-offset: 3px; }
+  .on-dark :focus-visible { outline-color: var(--color-rose); }
+  html:has(dialog[open]) { overflow: hidden; }
+  ::selection { background: var(--color-petal); color: var(--color-ink); }
+}
+
+@utility wrap { width: 100%; max-width: 86rem; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 3.5rem); }
+
+/* Running stitch: used instead of plain hairlines */
+@utility stitch {
+  height: 2px;
+  background: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 17px);
+}
+
+@layer components {
+  .btn {
+    @apply relative inline-flex min-h-13 items-center justify-center gap-2 px-7 text-[0.95rem] font-medium transition-colors duration-300;
+  }
+  /* a stitched seam runs round the inside of every button on hover */
+  .btn::after {
+    content: ""; position: absolute; inset: 5px; border: 1.5px dashed currentColor; opacity: 0;
+    transform: scale(0.985); transition: opacity 0.35s, transform 0.5s var(--ease-cloth); pointer-events: none;
+  }
+  .btn:hover::after, .btn:focus-visible::after { opacity: 0.55; transform: none; }
+  .btn:disabled { opacity: 0.45; }
+  .btn-ink { @apply bg-ink text-white hover:bg-coal; }
+  .btn-rose { @apply bg-rose text-ink hover:bg-petal; }
+  .btn-line { @apply border border-current; }
+  .link { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; transition: background-size 0.45s var(--ease-cloth); }
+  .link:hover { background-size: 0 1px; background-position: 100% 100%; }
+  .field { @apply min-h-12 w-full border border-line bg-white px-4 text-base outline-none transition-colors focus:border-ink; }
+
+  dialog.sheet {
+    margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(30rem, 100vw); max-width: none; padding: 0;
+    background: var(--color-paper); color: var(--color-ink);
+    transform: translateX(100%);
+    transition: transform 0.55s var(--ease-cloth), overlay 0.55s allow-discrete, display 0.55s allow-discrete;
+  }
+  dialog.sheet.wide { width: min(62rem, 100vw); }
+  dialog.sheet.top { margin: 0 auto auto; width: 100vw; height: auto; max-height: 92dvh; transform: translateY(-100%); }
+  dialog.sheet[open] { transform: none; }
+  @starting-style {
+    dialog.sheet[open] { transform: translateX(100%); }
+    dialog.sheet.top[open] { transform: translateY(-100%); }
+  }
+  dialog.sheet::backdrop { background: rgb(18 16 17 / 0); transition: background 0.45s, overlay 0.45s allow-discrete, display 0.45s allow-discrete; }
+  dialog.sheet[open]::backdrop { background: rgb(18 16 17 / 0.6); }
+  @starting-style { dialog.sheet[open]::backdrop { background: rgb(18 16 17 / 0); } }
+
+  .rail { @apply flex snap-x snap-mandatory gap-4 overflow-x-auto; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+
+  .panel { flex: 1 1 0%; transition: flex-grow 0.8s var(--ease-cloth); }
+  @media (hover: hover) and (min-width: 768px) {
+    .panels:has(.panel:hover) .panel:not(:hover) { flex-grow: 0.75; }
+    .panel:hover { flex-grow: 1.9; }
+  }
+}
+
+@keyframes glint { 0%, 55% { transform: translateX(-120%) skewX(-18deg); } 85%, 100% { transform: translateX(320%) skewX(-18deg); } }
+.glint { animation: glint 7s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
