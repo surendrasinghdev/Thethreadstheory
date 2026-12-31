@@ -22,3 +22,7 @@ Then open http://localhost:3000.
 
 There is no backend. Bag, wishlist and the last order are kept in the browser's localStorage, and checkout takes no payment.
 Prices, sizes, product names and product details are samples until the client supplies the real ones.
+
+## Preview link
+
+Every push to `main` publishes a static copy to GitHub Pages (`.github/workflows/pages.yml`). `GITHUB_PAGES=true npm run build` makes the same copy locally in `out/`.

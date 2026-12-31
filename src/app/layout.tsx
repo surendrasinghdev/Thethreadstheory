@@ -10,6 +10,8 @@ const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"] })
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
 
 export const metadata: Metadata = {
+  // keep the design preview out of search engines
+  robots: process.env.NEXT_PUBLIC_BASE_PATH ? { index: false, follow: false } : undefined,
   title: { default: "The Thread's Theory | Bespoke darjee, Noida", template: "%s | The Thread's Theory" },
   description: "Heritage luxury studio for bespoke formals and timeless style. Made-to-measure suits, linen and printed shirts from Sector 10, Noida.",
 };

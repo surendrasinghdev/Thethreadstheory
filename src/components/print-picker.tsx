@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { inCategory } from "@/lib/products";
-import { inr } from "@/lib/brand";
+import { asset, inr } from "@/lib/brand";
 
 export function PrintPicker() {
   const prints = inCategory("florals");
@@ -34,7 +34,7 @@ export function PrintPicker() {
             {prints.map((x, k) => (
               <button key={x.slug} aria-pressed={k === i} aria-label={x.name} onClick={() => setI(k)}
                 className={`relative min-w-0 overflow-hidden transition-[flex-grow] duration-700 ease-cloth ${k === i ? "grow-3" : "grow"} basis-0`}
-                style={{ backgroundImage: `url(${x.shots[0].src})`, backgroundSize: "auto 340%", backgroundPosition: "50% 58%" }} />
+                style={{ backgroundImage: `url(${asset(x.shots[0].src)})`, backgroundSize: "auto 340%", backgroundPosition: "50% 58%" }} />
             ))}
           </div>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4" aria-live="polite">

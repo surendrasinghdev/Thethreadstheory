@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { MapPin, Plus, Ruler, Shirt } from "lucide-react";
 import { measuresFor, products, sizes, type Product } from "@/lib/products";
 import { actions, MONOGRAM_PRICE, type Fit } from "@/lib/store";
-import { brand, inr, wa } from "@/lib/brand";
+import { asset, brand, inr, wa } from "@/lib/brand";
 import { MeasureSheet } from "./measure-sheet";
 import { Sheet } from "./sheet";
 import { WishButton } from "./product-card";
@@ -80,7 +80,7 @@ export function ProductView({ product: p }: { product: Product }) {
               <p className="mb-3">Colour: <span className="font-medium">{p.colour.name}</span></p>
               <div className="flex gap-3">{family.map((x) => (
                 <Link key={x.slug} href={`/product/${x.slug}`} aria-label={x.colour.name} aria-current={x.slug === p.slug ? "page" : undefined} className={`relative size-12 overflow-hidden rounded-full ${x.slug === p.slug ? "outline-2 outline-offset-3 outline-ink" : ""}`}
-                  style={{ backgroundColor: x.colour.hex, backgroundImage: `url(${x.shots[0].src})`, backgroundSize: "520%", backgroundPosition: "52% 55%" }} />
+                  style={{ backgroundColor: x.colour.hex, backgroundImage: `url(${asset(x.shots[0].src)})`, backgroundSize: "520%", backgroundPosition: "52% 55%" }} />
               ))}</div>
             </div>
           )}

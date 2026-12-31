@@ -11,3 +11,5 @@ export const brand = {
 };
 export const wa = (text: string) => `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(text)}`;
 export const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
+/** For images used in CSS, which Next.js does not prefix by itself. */
+export const asset = (path: string) => (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + path;
